@@ -1390,6 +1390,10 @@ impl ExtendedObjectElement {
                                         );
                                     }
                                 }
+                                3 => {
+                                    // reserved mode: its six bits are read and dropped
+                                    reader.skip_n(6)?;
+                                }
                                 _ => {
                                     blk.object_div_code = reader.get_n(6)?;
                                     if let Some(div) = ObjectDivergenceBlock::OBJECT_DIV_CODE_TABLE
@@ -2205,6 +2209,25 @@ mod tests {
         assert!(blocks[0][0].b_object_not_active);
         assert!(!blocks[1][0].b_object_not_active);
         assert_eq!(gains(&payload), [GAIN_MINUS_INFINITY, GAIN_MINUS_INFINITY]);
+        Ok(())
+    }
+
+    /// `object_div_mode` 3 is reserved: its six bits are read and the divergence stays 0.
+    #[test]
+    fn reserved_object_div_mode_leaves_no_divergence() -> Result<()> {
+        let data = [
+            0x03, 0x08, 0x54, 0xb0, 0x51, 0x87, 0xb1, 0x72, 0x80, 0xa2, 0x7b, 0xf0,
+        ];
+        let payload = ObjectAudioMetadataPayload::read(&data)?;
+        let blocks = &payload
+            .extended_object_element
+            .as_ref()
+            .expect("an extended object element")
+            .object_div_block;
+
+        assert!(blocks[0][1].b_object_divergence);
+        assert_eq!(blocks[0][1].object_div_code, 0);
+        assert_eq!(blocks[0][1].object_divergence, 0.0);
         Ok(())
     }
 
