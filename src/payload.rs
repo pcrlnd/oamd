@@ -791,8 +791,10 @@ pub struct ObjectRenderInfo {
     pub b_differential_position_specified: bool,
     pub pos3d: [f64; 3],
     pub b_object_distance_specified: bool,
-    /// Object distance in metres, resolved from [`DISTANCE_FACTORS`] at parse
-    /// time. `None` when unspecified, `f64::INFINITY` for objects at infinity.
+    /// Distance factor, resolved from [`DISTANCE_FACTORS`] at parse time. It moves
+    /// the object out along the ray from the room centre through its position, 1
+    /// being the room boundary. `None` when unspecified, `f64::INFINITY` for
+    /// objects at infinity.
     pub distance_factor: Option<f64>,
     pub zone_constraints_idx: u8,
     pub b_enable_elevation: bool,
@@ -929,7 +931,7 @@ pub const NUM_TRIM_CONFIGS: usize = 9;
 /// Maps a 2-bit depth_factor_idx to the exponent of the screen anchoring depth curve.
 pub const DEPTH_FACTORS: [f64; 4] = [0.25, 0.5, 1.0, 2.0];
 
-/// Maps a 4-bit distance_factor_idx to object distance in metres.
+/// Maps a 4-bit distance_factor_idx to the distance factor, a ratio and not a length.
 #[rustfmt::skip]
 pub const DISTANCE_FACTORS: [f64; 16] = [
     1.1, 1.3, 1.6, 2.0, 2.5, 3.2, 4.0, 5.0, 6.3, 7.9, 10.0, 12.6, 15.8, 20.0, 25.1, 50.1,
