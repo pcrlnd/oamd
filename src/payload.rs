@@ -415,6 +415,8 @@ impl OAElementMD {
 
         match OAElementType::from_u8(md.oa_element_id_idx) {
             OAElementType::Object => {
+                // Encoders are seen to declare a short size at a seamless branch.
+                reader.replace_limit(payload_end);
                 let object_element = ObjectElement::read(state, reader)?;
                 state.object_element = Some(object_element);
             }

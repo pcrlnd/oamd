@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- An object element whose content runs past its declared size is read to the end of the payload. Encoders are seen to declare a short size at a seamless branch, and such a payload was rejected since 0.1.1.
+
 ## [0.1.2] - 2026-11-19
 
 ### Added

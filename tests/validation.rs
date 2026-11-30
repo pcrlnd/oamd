@@ -161,9 +161,11 @@ fn repeated_objects_with_empty_extended_blocks_remain_supported() {
 }
 
 #[test]
-fn object_fields_cannot_cross_the_declared_element_boundary() {
+fn an_object_element_longer_than_its_declared_size_is_read() {
     let bytes = payload(&[(1, inactive_object(2), Some(1))]);
-    assert!(ObjectAudioMetadataPayload::read(&bytes).is_err());
+    let parsed = ObjectAudioMetadataPayload::read(&bytes).unwrap();
+    let object = parsed.object_element.unwrap();
+    assert_eq!(object.md_update_info.num_obj_info_blocks, 2);
 }
 
 #[test]
